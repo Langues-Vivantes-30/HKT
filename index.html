@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Broken Calculator Challenge</title>
+
+<style>
+
+body{
+font-family:Arial;
+background:#bdd1ff;
+margin:0;
+padding:1px;
+}
+
+h1{
+text-align:center;
+margin-bottom:10px;
+font-size:26px;
+}
+
+#container{
+display:flex;
+gap:20px;
+justify-content:center;
+align-items:flex-start;
+}
+
+/* colonnes */
+
+.column{
+background:white;
+padding:10px;
+border-radius:10px;
+box-shadow:0 3px 10px rgba(0,0,0,0.2);
+}
+
+/* colonne gauche */
+
+#panel{
+width:350px;
+font-size:22px;
+}
+
+/* champs de saisie plus grands */
+
+#panel input,
+#panel select{
+font-size:22px;
+padding:6px;
+}
+
+/* alignement propre des opérations */
+
+#panel label{
+display:flex;
+align-items:center;
+gap:10px;
+}
+
+/* cases à cocher plus visibles */
+
+#panel input[type="checkbox"]{
+transform:scale(1.4);
+}
+
+/* colonne calculatrice */
+
+#calcColumn{
+text-align:center;
+}
+
+/* colonne résultats */
+
+#resultColumn{
+width:350px;
+}
+
+/* calculatrice */
+
+#display{
+width:350px;
+height:45px;
+font-size:35px;
+color:red;
+text-align:right;
+margin-bottom:10px;
+padding:5px;
+}
+
+.calcButton{
+width:70px;
+height:70px;
+margin:4px;
+font-size:30px;
+border:none;
+border-radius:6px;
+background:#e4e9f0;
+cursor:pointer;
+}
+
+.calcButton:hover{
+background:#d3d9e3;
+}
+
+/* boutons contrôle */
+
+.controlButton{
+width:100%;
+height:45px;
+font-size:20px;
+margin-top:10px;
+border:none;
+border-radius:6px;
+background:#4c7ef3;
+color:white;
+cursor:pointer;
+}
+
+.controlButton:hover{
+background:#3c66c8;
+}
+
+.broken{
+background:#ff6b6b;
+color:white;
+}
+
+.disabled{
+background:#ccc;
+}
+
+/* challenge */
+
+#challenge{
+font-size:20px;
+margin-bottom:10px;
+}
+
+/* feedback */
+
+#feedback{
+font-size:22px;
+margin-top:10px;
+height:30px;
+}
+
+.correct{color:green;}
+.wrong{color:red;}
+.info{color:#444;}
+
+/* timer */
+
+#timer{
+font-size:40px;
+color:#4c7ef3;
+margin-bottom:20px;
+text-align:center;
+}
+
+/* solutions */
+
+#solutions{
+margin-top:10px;
+}
+
+#solutions ul{
+padding-left:20px;
+}
+
+/* réduire les espaces dans la colonne gauche */
+
+#panel div{
+margin-bottom:8px;
+line-height:1.1;
+}
+
+/* réduire l'espace entre les lignes */
+
+#panel br{
+display:none;
+}
+
+/* boutons un peu moins hauts */
+
+.controlButton{
+height:38px;
+font-size:18px;
+margin-top:6px;
+}
+  
+</style>
+</head>
+
+<body>
+
+<!-- Application réalisée par Jean Michel Vivés - CPDLVE 30 - pour le groupe langues vivantes départemental du Gard -->
+
+<h1>Herausforderung Kaputter Taschenrechner</h1>
+
+<div id="container">
+
+<!-- COLONNE 1 : réglages -->
+
+<div id="panel" class="column">
+
+<div>
+🎯 Zielzahl<br>
+<input type="number" id="targetInput" value="20">
+</div>
+
+<br>
+
+<div>
+🧮 Zulässige Vorgänge<br>
+<label><input type="checkbox" id="add" checked> +</label><br>
+<label><input type="checkbox" id="sub" checked> −</label><br>
+<label><input type="checkbox" id="mul"> ×</label><br>
+<label><input type="checkbox" id="div"> ÷</label>
+</div>
+
+<br>
+
+<div>
+🔢 Fehlende Ziffern<br>
+<input type="text" id="brokenDigits" placeholder="example: 3,7">
+</div>
+
+<br>
+
+<div>
+⚙️ Anzahl der zu verwendenden Schilder<br>
+<select id="opLimit">
+<option value="free">Kostenlos</option>
+<option value="1">1</option>
+<option value="2">2</option>
+<option value="3">3</option>
+<option value="4">4</option>
+</select>
+</div>
+
+<button class="controlButton" onclick="applySettings()">Rechnen wir mal nach!</button>
+<button class="controlButton" onclick="resetSolutions()">Lösungen zum Zurücksetzen</button>
+<button class="controlButton" onclick="toggleFullscreen()">Vollbildmodus</button>
+<button class="controlButton" onclick="toggleTimer()">Timer starten/stoppen</button>
+
+</div>
+
+<!-- COLONNE 2 : calculatrice -->
+
+<div id="calcColumn" class="column">
+
+<div id="challenge">
+Ziel: <b id="target">20</b>
+</div>
+
+<input id="display" disabled>
+
+<br>
+
+<button class="calcButton" onclick="press('1')" id="b1">1</button>
+<button class="calcButton" onclick="press('2')" id="b2">2</button>
+<button class="calcButton" onclick="press('3')" id="b3">3</button>
+<button class="calcButton" onclick="press('+')" id="bplus">+</button>
+
+<br>
+
+<button class="calcButton" onclick="press('4')" id="b4">4</button>
+<button class="calcButton" onclick="press('5')" id="b5">5</button>
+<button class="calcButton" onclick="press('6')" id="b6">6</button>
+<button class="calcButton" onclick="press('-')" id="bminus">−</button>
+
+<br>
+
+<button class="calcButton" onclick="press('7')" id="b7">7</button>
+<button class="calcButton" onclick="press('8')" id="b8">8</button>
+<button class="calcButton" onclick="press('9')" id="b9">9</button>
+<button class="calcButton" onclick="press('×')" id="bmul">×</button>
+
+<br>
+
+<button class="calcButton" onclick="press('0')" id="b0">0</button>
+<button class="calcButton" onclick="checkResult()">=</button>
+<button class="calcButton" onclick="clearDisplay()">C</button>
+<button class="calcButton" onclick="press('÷')" id="bdiv">÷</button>
+<div id="feedback"></div>
+
+</div>
+
+<!-- COLONNE 3 : timer + solutions -->
+
+<div id="resultColumn" class="column">
+
+<div id="timer">
+⌚ 00:00
+</div>
+
+<button class="controlButton" onclick="resetTimer()">Timer zurücksetzen</button>
+
+<div id="solutions">
+<b>Gefundene Lösungen: <span id="solutionCount">0</span></b>
+<ul id="solutionList"></ul>
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+let display=document.getElementById("display")
+let solutions=new Set()
+
+let timerInterval=null
+let seconds=0
+let justCalculated=false
+
+function press(v){
+
+if(justCalculated){
+display.value=""
+justCalculated=false
+}
+
+display.value+=v
+
+}
+
+function clearDisplay(){
+display.value=""
+document.getElementById("feedback").innerText=""
+}
+
+function countOperations(expr){
+let m=expr.match(/[+\-*/]/g)
+return m?m.length:0
+}
+
+function checkResult(){
+
+let expr = display.value
+
+// transformer les signes affichés en signes utilisables par JavaScript
+let exprForCalc = expr.replace(/×/g,"*").replace(/÷/g,"/")
+
+let feedback=document.getElementById("feedback")
+let limit=document.getElementById("opLimit").value
+
+if(limit!=="free"){
+
+let nb=countOperations(exprForCalc)
+
+if(nb < Number(limit)){
+feedback.innerText="Not enough operations"
+feedback.className="wrong"
+return
+}
+
+if(nb > Number(limit)){
+feedback.innerText="Zu viele Vorgänge"
+feedback.className="wrong"
+return
+}
+
+}
+
+try{
+
+let result = eval(exprForCalc)
+let target = Number(document.getElementById("target").innerText)
+
+display.value=result
+justCalculated=true
+
+if(result===target){
+
+if(solutions.has(expr)){
+feedback.innerText="Bereits gefunden!"
+feedback.className="info"
+return
+}
+
+solutions.add(expr)
+
+let li=document.createElement("li")
+li.textContent=expr+" = "+target
+document.getElementById("solutionList").appendChild(li)
+
+document.getElementById("solutionCount").innerText=solutions.size
+
+feedback.innerText="Richtig !"
+feedback.className="correct"
+
+}
+else{
+feedback.innerText="Versuche es noch einmal"
+feedback.className="wrong"
+}
+
+}
+catch{
+display.value="Fehler"
+}
+
+}
+function resetSolutions(){
+
+solutions.clear()
+document.getElementById("solutionList").innerHTML=""
+document.getElementById("solutionCount").innerText="0"
+document.getElementById("feedback").innerText=""
+}
+
+function resetButtons(){
+
+let buttons=document.querySelectorAll(".calcButton")
+
+buttons.forEach(b=>{
+b.disabled=false
+b.classList.remove("broken")
+b.classList.remove("disabled")
+})
+
+}
+
+function applySettings(){
+
+clearDisplay()
+resetSolutions()
+resetButtons()
+
+let target=document.getElementById("targetInput").value
+document.getElementById("target").innerText=target
+
+let broken=document.getElementById("brokenDigits").value.split(",")
+
+broken.forEach(d=>{
+d=d.trim()
+
+if(d!==""){
+let btn=document.getElementById("b"+d)
+
+if(btn){
+btn.disabled=true
+btn.classList.add("broken")
+}
+}
+})
+
+if(!document.getElementById("add").checked)disableButton("bplus")
+if(!document.getElementById("sub").checked)disableButton("bminus")
+if(!document.getElementById("mul").checked)disableButton("bmul")
+if(!document.getElementById("div").checked)disableButton("bdiv")
+
+}
+
+function disableButton(id){
+let btn=document.getElementById(id)
+btn.disabled=true
+btn.classList.add("disabled")
+}
+
+function toggleFullscreen(){
+
+if(!document.fullscreenElement){
+document.documentElement.requestFullscreen()
+}
+else{
+document.exitFullscreen()
+}
+
+}
+
+function resetTimer(){
+
+clearInterval(timerInterval)
+timerInterval=null
+
+seconds=0
+
+document.getElementById("timer").innerText="⌚ 00:00"
+
+}
+
+function toggleTimer(){
+
+if(timerInterval){
+clearInterval(timerInterval)
+timerInterval=null
+return
+}
+
+timerInterval=setInterval(()=>{
+
+seconds++
+
+let m=Math.floor(seconds/60)
+let s=seconds%60
+
+document.getElementById("timer").innerText=
+"⌚ "+String(m).padStart(2,'0')+":"+String(s).padStart(2,'0')
+
+},1000)
+
+}
+
+applySettings()
+
+
+
+</script>
+
+</body>
+</html>
+
+
